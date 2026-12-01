@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boyner RE-MAP - Smart Allocation System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Nunito', sans-serif; background-color: #F9F6F0; }
+        .calm-shadow { box-shadow: 0px 8px 24px rgba(47, 62, 70, 0.03); }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-[#2F3E46]">
+
+    <nav class="w-1/5 bg-white p-6 flex flex-col justify-between border-r border-black/5">
+        <div>
+            <div class="flex items-center gap-2 font-extrabold text-xl mb-12">
+                <span class="w-3 h-6 bg-[#E07A5F] rounded-sm"></span> Boyner RE-MAP
+            </div>
+            <ul class="space-y-3 font-semibold text-[#6B7A82]">
+                <li class="p-3 rounded-2xl cursor-pointer hover:bg-[#E2ECE9]/40 hover:text-[#2F3E46] transition">Ecosystem Map</li>
+                <li class="p-3 rounded-2xl cursor-pointer hover:bg-[#E2ECE9]/40 hover:text-[#2F3E46] transition">Impact Analytics</li>
+                <li class="p-3 rounded-2xl cursor-pointer bg-[#E2ECE9] text-[#2F3E46] font-bold">Order Integration</li>
+                <li class="p-3 rounded-2xl cursor-pointer hover:bg-[#E2ECE9]/40 hover:text-[#2F3E46] transition">Producer Network</li>
+                <li class="p-3 rounded-2xl cursor-pointer hover:bg-[#E2ECE9]/40 hover:text-[#2F3E46] transition">Settings</li>
+            </ul>
+        </div>
+        <div class="bg-[#F9F6F0]/80 p-4 rounded-2xl text-sm">
+            <p class="font-bold">Boyner Procurement</p>
+            <p class="text-xs text-[#6B7A82]">Team Account</p>
+        </div>
+    </nav>
+
+    <main class="w-4/5 p-10 overflow-y-auto flex flex-col gap-8">
+        <header>
+            <h1 class="font-extrabold text-3xl">Smart Order Allocation</h1>
+            <p class="text-[#6B7A82] font-semibold">Kapasite Duyarlı Algoritmik Sipariş Dağıtımı ve Risk Analiz Paneli</p>
+        </header>
+
+        <section class="grid grid-cols-3 gap-6">
+            <div class="col-span-2 bg-white p-6 rounded-[24px] calm-shadow flex flex-col justify-between">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="font-bold text-lg">Toplam Sipariş Hacmi</span>
+                    <span class="text-xs text-[#6B7A82] font-semibold">Maksimum Ağ Kapasitesi: 33.000 Adet</span>
+                </div>
+                <div class="flex gap-4 items-center">
+                    <input type="number" id="orderInput" value="20000" min="1000" max="45000" step="500" 
+                           class="w-1/2 p-4 bg-[#F9F6F0] rounded-xl font-extrabold text-2xl text-[#E07A5F] focus:outline-none border-2 border-transparent focus:border-[#E2ECE9]">
+                    <span class="font-bold text-xl text-[#6B7A82]">Tote Bag (Adet)</span>
+                </div>
+            </div>
+
+            <div id="riskCard" class="bg-white p-6 rounded-[24px] calm-shadow flex flex-col justify-between transition-colors duration-300">
+                <span class="font-bold text-sm tracking-wide text-[#6B7A82] uppercase">Tedarik Risk Skoru</span>
+                <div class="flex items-baseline gap-2">
+                    <span id="riskScore" class="text-5xl font-extrabold text-[#81B29A]">0</span>
+                    <span class="text-sm font-semibold text-[#6B7A82]">/ 100</span>
+                </div>
+                <p id="riskStatus" class="text-xs font-bold text-[#81B29A]">Güvenli Sipariş Limiti - Tedarik Riski Yok</p>
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-4">
+            <h2 class="font-bold text-xl px-2">Kooperatif Yük Dağılımı (Algoritma Optimizasyonu)</h2>
+            
+            <div class="space-y-4">
+                <div class="bg-white p-6 rounded-[24px] calm-shadow flex items-center justify-between gap-6">
+                    <div class="w-1/4">
+                        <h3 class="font-bold text-lg">Hatay Hazır Giyim</h3>
+                        <p class="text-xs text-[#6B7A82] font-semibold">Maks. Kapasite: 15.000</p>
+                    </div>
+                    <div class="w-2/4 flex flex-col gap-2">
+                        <div class="w-full bg-[#F9F6F0] h-4 rounded-full overflow-hidden">
+                            <div id="barHatay" class="bg-[#81B29A] h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs font-semibold text-[#6B7A82]">
+                            <span id="labelHatay">Atanan: 0 Adet</span>
+                            <span id="percentHatay">0%</span>
+                        </div>
+                    </div>
+                    <div class="w-1/4 text-right">
+                        <span id="statusHatay" class="px-3 py-1.5 bg-[#E2ECE9] text-xs font-bold rounded-full text-[#2F3E46]">Dengeli</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-[24px] calm-shadow flex items-center justify-between gap-6">
+                    <div class="w-1/4">
+                        <h3 class="font-bold text-lg">Defne Kadın Emeği</h3>
+                        <p class="text-xs text-[#6B7A82] font-semibold">Maks. Kapasite: 10.000</p>
+                    </div>
+                    <div class="w-2/4 flex flex-col gap-2">
+                        <div class="w-full bg-[#F9F6F0] h-4 rounded-full overflow-hidden">
+                            <div id="barDefne" class="bg-[#81B29A] h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs font-semibold text-[#6B7A82]">
+                            <span id="labelDefne">Atanan: 0 Adet</span>
+                            <span id="percentDefne">0%</span>
+                        </div>
+                    </div>
+                    <div class="w-1/4 text-right">
+                        <span id="statusDefne" class="px-3 py-1.5 bg-[#E2ECE9] text-xs font-bold rounded-full text-[#2F3E46]">Dengeli</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-[24px] calm-shadow flex items-center justify-between gap-6">
+                    <div class="w-1/4">
+                        <h3 class="font-bold text-lg">Samandağ Tomruksuyu</h3>
+                        <p class="text-xs text-[#6B7A82] font-semibold">Maks. Kapasite: 8.000</p>
+                    </div>
+                    <div class="w-2/4 flex flex-col gap-2">
+                        <div class="w-full bg-[#F9F6F0] h-4 rounded-full overflow-hidden">
+                            <div id="barSamandag" class="bg-[#81B29A] h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs font-semibold text-[#6B7A82]">
+                            <span id="labelSamandag">Atanan: 0 Adet</span>
+                            <span id="percentSamandag">0%</span>
+                        </div>
+                    </div>
+                    <div class="w-1/4 text-right">
+                        <span id="statusSamandag" class="px-3 py-1.5 bg-[#E2ECE9] text-xs font-bold rounded-full text-[#2F3E46]">Dengeli</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <button id="approveBtn" class="w-full bg-[#E07A5F] hover:bg-[#c9694e] text-white p-5 rounded-[20px] font-bold text-lg calm-shadow transition duration-200">
+            Siparişi Onayla ve Üretim Ağını Tetikle
+        </button>
+    </main>
+
+    <script>
+        const input = document.getElementById('orderInput');
+        const riskScore = document.getElementById('riskScore');
+        const riskStatus = document.getElementById('riskStatus');
+        const riskCard = document.getElementById('riskCard');
+        const approveBtn = document.getElementById('approveBtn');
+
+        // Kooperatiflerin Maksimum Kapasite Sınırları
+        const limits = { hatay: 15000, defne: 10000, samandag: 8000 };
+        const maxTotal = limits.hatay + limits.defne + limits.samandag; // 33.000
+
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function calculateAllocation() {
+            let totalOrder = parseInt(input.value) || 0;
+            if (totalOrder < 0) totalOrder = 0;
+
+            // Adil ve orantılı dağıtım algoritması (%45 Hatay, %33 Defne, %22 Samandağ bazlı yük paylaşımı)
+            let allocated = { hatay: 0, defne: 0, samandag: 0 };
+
+            if (totalOrder <= maxTotal) {
+                allocated.hatay = Math.round(totalOrder * 0.45);
+                allocated.defne = Math.round(totalOrder * 0.33);
+                allocated.samandag = totalOrder - (allocated.hatay + allocated.defne);
+            } else {
+                // Maksimum kapasite aşıldığında sınırları doldur, kalanı risk olarak yansıt
+                allocated.hatay = limits.hatay;
+                allocated.defne = limits.defne;
+                allocated.samandag = limits.samandag;
+            }
+
+            // Arayüz Elemanlarını Güncelleme
+            updateNodeUI('Hatay', allocated.hatay, limits.hatay);
+            updateNodeUI('Defne', allocated.defne, limits.defne);
+            updateNodeUI('Samandag', allocated.samandag, limits.samandag);
+
+            // Risk Skoru Hesaplama
+            let excess = totalOrder - maxTotal;
+            if (excess <= 0) {
+                riskScore.innerText = "0";
+                riskScore.className = "text-5xl font-extrabold text-[#81B29A]";
+                riskStatus.innerText = "Güvenli Sipariş Limiti - Tedarik Riski Yok";
+                riskStatus.className = "text-xs font-bold text-[#81B29A]";
+                riskCard.style.backgroundColor = "#FFFFFF";
+                approveBtn.disabled = false;
+                approveBtn.style.opacity = "1";
+            } else {
+                // Aşım miktarına göre 1-100 arası dinamik risk skoru üretimi
+                let score = Math.min(100, Math.round((excess / 12000) * 100));
+                riskScore.innerText = score;
+                riskScore.className = "text-5xl font-extrabold text-[#E07A5F]";
+                riskStatus.innerText = `Kapasite Aşımı! Ek kaynak veya kooperatif düğümü gerekli.`;
+                riskStatus.className = "text-xs font-bold text-[#E07A5F]";
+                riskCard.style.backgroundColor = "rgba(224, 122, 95, 0.05)";
+            }
+        }
+
+        function updateNodeUI(id, allocated, limit) {
+            const bar = document.getElementById(`bar${id}`);
+            const label = document.getElementById(`label${id}`);
+            const percentText = document.getElementById(`percent${id}`);
+            const status = document.getElementById(`status${id}`);
+
+            let percentage = Math.round((allocated / limit) * 100);
+            bar.style.width = `${Math.min(100, percentage)}%`;
+            label.innerText = `Atanan: ${formatNumber(allocated)} Adet`;
+            percentText.innerText = `${percentage}%`;
+
+            if (percentage <= 80) {
+                bar.style.backgroundColor = '#81B29A'; // Sage Green (Güvenli)
+                status.innerText = 'Dengeli';
+                status.className = 'px-3 py-1.5 bg-[#E2ECE9] text-xs font-bold rounded-full text-[#2F3E46]';
+            } else if (percentage <= 100) {
+                bar.style.backgroundColor = '#F2CC8F'; // Sarı/Bej (Yoğun)
+                status.innerText = 'Kritik Sınır';
+                status.className = 'px-3 py-1.5 bg-[#F2CC8F]/20 text-xs font-bold rounded-full text-[#B58533]';
+            } else {
+                bar.style.backgroundColor = '#E07A5F'; // Terracotta (Aşım)
+                status.innerText = 'Kapasite Aşımı';
+                status.className = 'px-3 py-1.5 bg-[#E07A5F]/20 text-xs font-bold rounded-full text-[#E07A5F]';
+            }
+        }
+
+        input.addEventListener('input', calculateAllocation);
+        window.onload = calculateAllocation;
+    </script>
+</body>
+</html>

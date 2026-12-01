@@ -1,0 +1,113 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   ECO-MAP — Responsive / Fluid Breakpoint System
+   Desktop (≥ 1024px): zero changes — all values stay exactly as designed.
+   Mobile  (< 1024px): fluid scaling, single-column, bottom nav.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Fluid typography scale ─────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+
+  /* Page title: 32px → 22px */
+  .remap-title   { font-size: 22px !important; line-height: 1.25 !important; }
+
+  /* Section headers: 20px → 16px */
+  .remap-section { font-size: 16px !important; line-height: 1.3  !important; }
+
+  /* Large stats: 44px → 28px */
+  .remap-stat    { font-size: 28px !important; line-height: 1.1  !important; }
+
+  /* Compact stats: 32px → 22px */
+  .remap-stat-sm { font-size: 22px !important; line-height: 1.1  !important; }
+
+  /* Card titles: 14px → 13px (minimal shift, already legible) */
+  .remap-card-title { font-size: 13px !important; }
+
+  /* Body text: 14px → 13px */
+  .remap-body    { font-size: 13px !important; line-height: 1.5  !important; }
+
+  /* Micro labels: 12px → 11px */
+  .remap-micro   { font-size: 11px !important; }
+}
+
+/* ── Mobile layout utilities ────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+
+  /* Single-column grid (overrides any inline gridTemplateColumns) */
+  .remap-grid-responsive {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Two-column → one-column for metrics strip */
+  .remap-grid-2col-responsive {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Three-column → one-column for analytics cards */
+  .remap-grid-3col-responsive {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Stack horizontal flex containers vertically */
+  .remap-flex-responsive {
+    flex-direction: column !important;
+  }
+
+  /* Full-width on mobile */
+  .remap-full-mobile {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Remove fixed-height constraints in mobile scrollable views */
+  .remap-no-fixed-height {
+    height: auto !important;
+    min-height: unset !important;
+  }
+
+  /* Tighten padding on mobile */
+  .remap-padding-mobile {
+    padding: 16px !important;
+  }
+
+  /* Map container — allow natural height on mobile */
+  .remap-map-mobile {
+    height: 55vw !important;
+    min-height: 220px !important;
+    max-height: 320px !important;
+  }
+
+  /* Bottom metrics row — ensure no right overflow */
+  .remap-metrics-mobile {
+    padding: 0 16px 16px !important;
+  }
+
+  /* Right panel — remove left border on mobile, add top border */
+  .remap-right-panel-mobile {
+    border-left: none !important;
+    border-top: 1px solid var(--eco-line) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Charts: let them breathe at full width */
+  .remap-chart-mobile {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Stat strip: 4-col → 2-col on mobile */
+  .remap-stat-strip-mobile {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+/* ── Safe area for bottom nav (iOS notch) ───────────────────────────────── */
+@media (max-width: 1023px) {
+  .remap-mobile-scroll-area {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* ── Smooth transitions for layout shifts ───────────────────────────────── */
+.remap-layout-transition {
+  transition: all 0.25s ease;
+}

@@ -1,0 +1,112 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   ECO-MAP — Brand tokens (corporate / presentation look)
+   Warm-grey neutrals, near-black ink, a single deep-green accent and a muted
+   warm secondary used only for warnings / over-capacity states.
+   All text colours below reach ≥ 4.5:1 on --eco-surface and --eco-bg.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Neutrals */
+  --eco-ink:          #111111;  /* primary text, headings           */
+  --eco-ink-2:        #2B2B2B;  /* secondary strong text            */
+  --eco-muted:        #6E6E6E;  /* secondary text (5.1:1 on white)  */
+  --eco-line:         #E4E2DE;  /* hairlines, borders               */
+  --eco-line-strong:  #D3D0CA;
+  --eco-track:        #ECEAE5;  /* progress tracks                  */
+  --eco-surface:      #FFFFFF;  /* cards                            */
+  --eco-bg:           #F6F5F3;  /* app background                   */
+  --eco-hover:        #F1EFEC;  /* row / item hover                 */
+
+  /* Map */
+  --eco-land:         #ECEAE5;
+  --eco-land-active:  #D9E6DE;
+  --eco-sea:          #F4F6F7;
+
+  /* Accent — deep sustainable green */
+  --eco-accent:        #1F6B4F;
+  --eco-accent-strong: #17533D;
+  --eco-accent-soft:   #E7F0EB;
+  --eco-sage:          #9DBFAE;  /* light data series (realised)    */
+
+  /* Warm secondary — warnings, over-capacity */
+  --eco-warm:          #A4502E;  /* 5.6:1 on white                  */
+  --eco-warm-soft:     #F6EBE4;
+  --eco-amber:         #8A6420;  /* "critical limit" text, 5.5:1    */
+  --eco-sand:          #D6B26E;  /* "critical limit" bars           */
+  --eco-sand-soft:     #F6EEDD;
+
+  /* Shape & depth */
+  --eco-radius-sm: 6px;
+  --eco-radius:    8px;
+  --eco-radius-lg: 12px;
+  --eco-shadow-sm: 0 1px 2px rgba(17,17,17,0.04);
+  --eco-shadow:    0 1px 2px rgba(17,17,17,0.04), 0 2px 8px rgba(17,17,17,0.04);
+  --eco-shadow-lg: 0 2px 4px rgba(17,17,17,0.04), 0 8px 24px rgba(17,17,17,0.08);
+
+  /* Type */
+  --eco-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --eco-focus: 0 0 0 2px var(--eco-surface), 0 0 0 4px var(--eco-accent);
+}
+
+html, body {
+  font-family: var(--eco-font);
+  color: var(--eco-ink);
+  background: var(--eco-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01';
+}
+button, input, select, textarea { font-family: inherit; }
+
+/* Clickable things look clickable */
+button:not(:disabled), [role="button"], a[href], summary, select,
+input[type="range"], input[type="checkbox"], input[type="radio"] { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+/* Visible keyboard focus everywhere */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--eco-accent);
+  outline-offset: 2px;
+}
+
+/* Figures */
+.eco-num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+
+/* Shared interactive affordances */
+.eco-btn-primary {
+  background: var(--eco-ink); color: #fff; border: 1px solid var(--eco-ink);
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.eco-btn-primary:hover:not(:disabled) { background: var(--eco-accent); border-color: var(--eco-accent); }
+.eco-btn-secondary {
+  background: var(--eco-surface); color: var(--eco-ink); border: 1px solid var(--eco-line-strong);
+  transition: background .15s, border-color .15s;
+}
+.eco-btn-secondary:hover:not(:disabled) { background: var(--eco-hover); border-color: var(--eco-ink); }
+.eco-chip { transition: background .15s, border-color .15s, color .15s; }
+.eco-chip:hover:not([aria-pressed="true"]):not([aria-current]) { border-color: var(--eco-ink) !important; }
+.eco-row { transition: background .12s; }
+.eco-row:hover { background: var(--eco-hover) !important; }
+.eco-row:focus-visible { outline-offset: -2px; }
+
+/* Range sliders (shared look) */
+input[type="range"].eco-range { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 2px; outline-offset: 6px; }
+input[type="range"].eco-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--eco-surface); border: 2px solid var(--eco-accent);
+  box-shadow: 0 1px 3px rgba(17,17,17,0.2); cursor: pointer;
+  transition: transform .12s;
+}
+input[type="range"].eco-range::-webkit-slider-thumb:hover { transform: scale(1.1); }
+input[type="range"].eco-range::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--eco-surface); border: 2px solid var(--eco-accent);
+  box-shadow: 0 1px 3px rgba(17,17,17,0.2); cursor: pointer;
+}
+
+/* Thin, quiet scrollbars inside the app panes */
+* { scrollbar-width: thin; scrollbar-color: var(--eco-line-strong) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boyner RE-MAP - Impact Analytics Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #F9F6F0; /* Warm Beige */
+            --sidebar-bg: #FFFFFF;
+            --primary-sage: #E2ECE9; /* Pastel Sage */
+            --accent-terracotta: #E07A5F; /* Soft Terracotta */
+            --text-main: #2F3E46;
+            --text-muted: #6B7A82;
+            --card-shadow: 0px 8px 24px rgba(47, 62, 70, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 20%;
+            background-color: var(--sidebar-bg);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid rgba(47, 62, 70, 0.05);
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .brand-logo::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 24px;
+            background-color: var(--accent-terracotta);
+            border-radius: 4px;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .nav-item {
+            padding: 0.85rem 1rem;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-sage);
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .nav-item:hover:not(.active) {
+            background-color: rgba(226, 236, 233, 0.4);
+            color: var(--text-main);
+        }
+
+        .user-profile {
+            background: rgba(249, 246, 240, 0.7);
+            padding: 1rem;
+            border-radius: 16px;
+            font-size: 0.9rem;
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            width: 80%;
+            padding: 2.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 1.8rem;
+        }
+
+        /* Order Simulator Slider Control */
+        .simulator-bar {
+            background: #ffffff;
+            padding: 1.5rem 2rem;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .slider-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .slider-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, var(--accent-terracotta), var(--primary-sage));
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--text-main);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .live-counter {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent-terracotta);
+            min-width: 180px;
+            text-align: right;
+        }
+
+        /* Dashboard Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .metric-card {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .card-subtext {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Charts Section */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            align-items: stretch;
+        }
+
+        .chart-wrapper {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chart-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .chart-area {
+            position: relative;
+            height: 260px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div>
+            <div class="brand-logo">Boyner RE-MAP</div>
+            <ul class="nav-links">
+                <li class="nav-item">Ecosystem Map</li>
+                <li class="nav-item active">Impact Analytics</li>
+                <li class="nav-item">Producer Network</li>
+                <li class="nav-item">Order Integration</li>
+                <li class="nav-item">Settings</li>
+            </ul>
+        </ul>
+        <div class="user-profile">
+            <strong>Boyner Procurement</strong>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Team Account</div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="header-area">
+            <div>
+                <h1>Real-time Impact Analytics</h1>
+                <p style="color: var(--text-muted); font-weight: 600;">Sistem Yaklaşımıyla Gerçek Zamanlı Sosyal ve Çevresel Etki Analizi</p>
+            </div>
+        </header>
+
+        <section class="simulator-bar">
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Simüle Edilen Satın Alma Hacmi (Tote Bag Siparişi)</span>
+                    <span style="color: var(--text-muted)">Min: 10k / Max: 500k</span>
+                </div>
+                <input type="range" min="10000" max="500000" value="120000" step="5000" class="slider" id="volumeSlider">
+            </div>
+            <div class="live-counter" id="volumeDisplay">120.000 Adet</div>
+        </section>
+
+        <section class="metrics-grid">
+            <div class="metric-card">
+                <div class="card-title">Kurtarılan Karbon Salınımı</div>
+                <div class="card-value" id="co2Value">43.200 kg</div>
+                <div class="card-subtext" id="bagValue">3.60M Plastik Poşet Kullanımı Engellendi</div>
+            </div>
+            <div class="metric-card">
+                <div class="card-title">Yaratılan Kadın-Ay İstihdamı</div>
+                <div class="card-value" id="womenValue">240 Kadın/Ay</div>
+                <div class="card-subtext">Doğrudan Bölgesel Mikro İstihdam Akışı</div>
+            </div>
+            <div class="metric-card">
+                <div class="card-title">Deprem Bölgesi Bütçe Aktarımı</div>
+                <div class="card-value" id="budgetValue">4.80M TRY</div>
+                <div class="card-subtext" id="coopValue">8 Aktif Kadın Kooperatifine Eşit Dağılım</div>
+            </div>
+        </section>
+
+        <section class="charts-container">
+            <div class="chart-wrapper">
+                <div class="chart-title">Kooperatif Bazlı Sosyal Satın Alma Bütçe Projeksiyonu (TRY)</div>
+                <div class="chart-area">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <div class="chart-title">Sürdürülebilirlik Dağılımı</div>
+                <div class="chart-area">
+                    <canvas id="impactPieChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // DOM Elemanları
+        const slider = document.getElementById('volumeSlider');
+        const volumeDisplay = document.getElementById('volumeDisplay');
+        const co2Value = document.getElementById('co2Value');
+        const bagValue = document.getElementById('bagValue');
+        const womenValue = document.getElementById('womenValue');
+        const budgetValue = document.getElementById('budgetValue');
+        const coopValue = document.getElementById('coopValue');
+
+        // Grafik Değişkenleri
+        let budgetChart, impactPieChart;
+
+        // Sayılar Formatlama Fonksiyonu
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        // GERÇEK ZAMANLI VERİ GÜNCELLEME MOTORU
+        function updateDashboard(volume) {
+            // Metrik Hesaplamaları (Sistem Düşüncesi mantığıyla doğrusal veri algoritmaları)
+            const bagsPrevented = volume * 30; // 1 Tote bag = 30 plastik poşet ikamesi
+            const co2Saved = Math.round(volume * 0.36); // Torba başına 0.36 kg CO2 tasarrufu
+            const womenEmployed = Math.round(volume / 500); // Her 500 torba 1 kadına 1 aylık güvenceli istihdam sağlıyor
+            const totalBudget = volume * 40; // Kadın kooperatiflerine torba başına net adil aktarılan 40 TRY maliyet
+            const activeCoops = Math.max(3, Math.min(12, Math.floor(volume / 20000))); // Sipariş büyüdükçe ağa yeni kooperatifler ekleniyor
+
+            // Ekran Kartlarını Güncelleme
+            volumeDisplay.innerText = `${formatNumber(volume)} Adet`;
+            co2Value.innerText = `${formatNumber(co2Saved)} kg`;
+            bagValue.innerText = `${(bagsPrevented / 1000000).toFixed(2)}M Plastik Poşet Engellendi`;
+            womenValue.innerText = `${formatNumber(womenEmployed)} Kadın/Ay`;
+            budgetValue.innerText = `${(totalBudget / 1000000).toFixed(2)}M TRY`;
+            coopValue.innerText = `${activeCoops} Aktif Sosyal Girişim ve Kooperatif`;
+
+            // Grafik Verilerini Güncelleme
+            updateCharts(totalBudget, co2Saved, bagsPrevented);
+        }
+
+        // CHARTS.JS ENTEGRASYONU VE GRAFİK ÇİZİMLERİ
+        function initCharts() {
+            // 1. Bütçe Dağılım Grafiği (Bar)
+            const ctx1 = document.getElementById('budgetChart').getContext('2d');
+            budgetChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Hatay Hazır Giyim', 'Defne Kadın Emeği', 'Samandağ Tomruksuyu', 'Gaziantep Atölye', 'Maraş İstihdam Ağı'],
+                    datasets: [{
+                        label: 'Aktarılan Fon (TRY)',
+                        data: [1920000, 1440000, 960000, 480000, 0],
+                        backgroundColor: ['#E07A5F', '#E2ECE9', '#2F3E46', '#81B29A', '#F2CC8F'],
+                        borderRadius: 12,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.03)' } }, x: { grid: { display: false } } }
+                }
+            });
+
+            // 2. Çevresel Etki Çemberi (Doughnut)
+            const ctx2 = document.getElementById('impactPieChart').getContext('2d');
+            impactPieChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Lokal Lojistik Karbon Karı', 'Sıfır Atık Geri Dönüşüm'],
+                    datasets: [{
+                        data: [45, 55],
+                        backgroundColor: ['#81B29A', '#E2ECE9'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Nunito', weight: '600' } } } }
+                }
+            });
+        }
+
+        function updateCharts(totalBudget, co2Saved, bagsPrevented) {
+            if(!budgetChart || !impactPieChart) return;
+
+            // Siparişe göre bütçenin kooperatif havuzundaki dinamik ağırlık dağılımı
+            const shares = [0.4, 0.3, 0.2, 0.08, 0.02];
+            budgetChart.data.datasets[0].data = shares.map(share => Math.round(totalBudget * share));
+            budgetChart.update();
+
+            // Sürdürülebilirlik oranlarının dinamik dengelenmesi
+            impactPieChart.data.datasets[0].data = [Math.round(co2Saved), Math.round(bagsPrevented / 1000)];
+            impactPieChart.update();
+        }
+
+        // Dinamik Değişim Tetikleyicisi (Event Listener)
+        slider.addEventListener('input', (e) => {
+            updateDashboard(parseInt(e.target.value));
+        });
+
+        // Başlangıç Kurulumu
+        window.onload = () => {
+            initCharts();
+            updateDashboard(120000);
+        };
+    </script>
+</body>
+</html>
