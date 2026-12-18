@@ -130,7 +130,7 @@ function ActiveView({
 // ── Root ─────────────────────────────────────────────────────────────────────
 export default function App() {
   const [totalVolume,  setTotalVolume]  = useState(ACTIVE_ORDER.defaultVolume);
-  const [selectedNode, setSelectedNode] = useState<CoopId | null>('sada');
+  const [selectedNode, setSelectedNode] = useState<CoopId | null>('erguvan');
   const [activeView,   setActiveView]   = useState(viewFromHash);
   const { isMobile } = useBreakpoint();
 

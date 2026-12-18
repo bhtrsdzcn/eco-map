@@ -1,5 +1,5 @@
 import { CoopMap } from './CoopMap';
-import { COOPERATIVES, type CoopId } from '../data/cooperatives';
+import { COOPERATIVES, HUB, type CoopId } from '../data/cooperatives';
 
 interface GeographicMapProps {
   selectedNode: CoopId | null;
@@ -8,7 +8,7 @@ interface GeographicMapProps {
 }
 
 export function GeographicMap({ selectedNode, onNodeSelect, onOpenScoring }: GeographicMapProps) {
-  const cities = [...new Set(COOPERATIVES.map(c => c.city))];
+  const places = COOPERATIVES.map(c => c.district ?? c.city);
 
   return (
     <div className="flex-1 px-5 pt-5 pb-0 flex flex-col overflow-hidden">
@@ -18,7 +18,7 @@ export function GeographicMap({ selectedNode, onNodeSelect, onOpenScoring }: Geo
             Coğrafi Sistem Haritası
           </h2>
           <p style={{ fontWeight: 500, color: 'var(--eco-muted, #6E6E6E)', fontSize: 12, lineHeight: 1.4, marginTop: 4, marginBottom: 0 }}>
-            Doğrudan Bitmiş Ürün Tedarik Zinciri · {cities.join(', ')} → İstanbul
+            Doğrudan Bitmiş Ürün Tedarik Zinciri · {places.join(', ')} → {HUB.district} ({HUB.city})
           </p>
         </div>
 

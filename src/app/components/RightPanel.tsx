@@ -14,7 +14,7 @@ const FF = 'var(--eco-font)';
 
 export function RightPanel({ selectedNode, onNodeSelect, onGoToOrders }: RightPanelProps) {
   const sum = orderSummary();
-  const coop = COOP_BY_ID[selectedNode ?? 'sada'];
+  const coop = COOP_BY_ID[selectedNode ?? 'erguvan'];
 
   return (
     <aside className="w-full lg:w-[360px] overflow-y-auto flex flex-col"

@@ -22,6 +22,19 @@ const C = {
 const COOP_PROVINCES = new Set(COOPERATIVES.map(c => normalizeProvince(c.city)));
 const HUB_PROVINCE = normalizeProvince(HUB.city);
 
+/** Haritanın odaklandığı bölge: kooperatifler + dağıtım merkezi (Marmara) */
+const FOCUS = (() => {
+  const pts = [...COOPERATIVES.map(c => [c.lon, c.lat]), [HUB.lon, HUB.lat]];
+  const lons = pts.map(p => p[0]), lats = pts.map(p => p[1]);
+  const padLon = 1.6, padLat = 0.75;
+  const w = Math.min(...lons) - padLon, e = Math.max(...lons) + padLon;
+  const s = Math.min(...lats) - padLat, n = Math.max(...lats) + padLat;
+  return {
+    type: 'Feature' as const, properties: {},
+    geometry: { type: 'Polygon' as const, coordinates: [[[w, s], [w, n], [e, n], [e, s], [w, s]]] },
+  };
+})();
+
 /** Kapsayıcının boyutunu izler; harita her zaman ebeveynini doldurur. */
 function useBox(ref: React.RefObject<HTMLDivElement | null>) {
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -38,16 +51,16 @@ function useBox(ref: React.RefObject<HTMLDivElement | null>) {
   return box;
 }
 
-/** Türkiye'yi kutuya sığdıran Mercator projeksiyonu + il yolları */
+/** Marmara odağını kutuya sığdıran Mercator projeksiyonu + il yolları */
 function useTurkeyProjection(box: { w: number; h: number }, compact: boolean) {
   return useMemo(() => {
     if (!box.w || !box.h) return null;
     const padX = compact ? 10 : 36;
-    const padTop = compact ? 14 : 40;      // üstte İstanbul etiketi için pay
+    const padTop = compact ? 14 : 40;      // üstte etiketler için pay
     const padBottom = compact ? 18 : 44;   // altta ipucu çipi için pay
     const projection = geoMercator().fitExtent(
       [[padX, padTop], [Math.max(padX + 1, box.w - padX), Math.max(padTop + 1, box.h - padBottom)]],
-      TR_PROVINCES,
+      FOCUS as any,
     );
     const path = geoPath(projection);
     const provinces = TR_PROVINCES.features.map(f => {
@@ -122,7 +135,7 @@ export function CoopMap({ selected, onSelect, onOpenScoring, compact = false }: 
       {geo && (
         <svg
           width={box.w} height={box.h}
-          role="img" aria-label="Türkiye il haritası"
+          role="img" aria-label="Marmara bölgesi kooperatif haritası"
           style={{ position: 'absolute', inset: 0, display: 'block' }}
           onMouseLeave={() => setTip(null)}
         >
@@ -156,7 +169,7 @@ export function CoopMap({ selected, onSelect, onOpenScoring, compact = false }: 
             })}
           </g>
 
-          {/* Akış çizgileri: kooperatif → İstanbul */}
+          {/* Akış çizgileri: kooperatif → dağıtım merkezi */}
           <g style={{ pointerEvents: 'none' }}>
             {points.map(({ coop, x, y }) => {
               const on = coop.id === selected || coop.id === hovered;
@@ -198,7 +211,7 @@ export function CoopMap({ selected, onSelect, onOpenScoring, compact = false }: 
         </div>
       )}
 
-      {/* ── İstanbul dağıtım merkezi ── */}
+      {/* ── Dağıtım merkezi ── */}
       {ready && (
         <div style={{ position: 'absolute', left: hub.x, top: hub.y, zIndex: 15, pointerEvents: 'none' }}>
           <div style={{
@@ -216,7 +229,7 @@ export function CoopMap({ selected, onSelect, onOpenScoring, compact = false }: 
             color: '#FFFFFF', background: C.ink, borderRadius: 3,
             padding: compact ? '2px 6px' : '3px 8px', whiteSpace: 'nowrap',
           }}>
-            {compact ? 'İstanbul' : 'Dağıtım Merkezi · İstanbul'}
+            {compact ? HUB.district : `Dağıtım Merkezi · ${HUB.district}`}
           </span>
         </div>
       )}
@@ -428,8 +441,14 @@ function CoopPopover({
         <div style={{ minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: compact ? 12 : 13.5, fontWeight: 700, lineHeight: 1.3 }}>{coop.name}</p>
           <p style={{ margin: '2px 0 0', fontSize: compact ? 10 : 11, fontWeight: 500, color: C.muted }}>
-            {coop.city} · {coop.field}
+            {coop.district ? `${coop.district}, ` : ''}{coop.city} · {coop.field}
           </p>
+          {coop.candidate && (
+            <p style={{ margin: '5px 0 0', fontSize: compact ? 10 : 11, fontWeight: 600, color: '#8A5A12',
+              background: '#FBF3E2', borderRadius: 3, padding: '3px 6px', lineHeight: 1.35 }}>
+              Aday · henüz sipariş yok. {coop.note}
+            </p>
+          )}
         </div>
         <button onClick={onClose} aria-label="Kapat" style={{
           flexShrink: 0, width: 24, height: 24, borderRadius: 4, border: `1px solid ${C.line}`, cursor: 'pointer',

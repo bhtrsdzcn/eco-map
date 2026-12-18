@@ -8,7 +8,7 @@
 // seçilmiş TEMSİLİ verilerdir; kooperatiflerin resmi verileri değildir.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type CoopId = 'sada' | 'sehitkamil' | 'toprakana' | 'hazek';
+export type CoopId = 'erguvan' | 'esenyurt' | 'karapinar';
 export type CriterionId = 'quality' | 'speed' | 'delivery' | 'capacity';
 
 export interface PastOrder {
@@ -25,6 +25,7 @@ export interface Cooperative {
   name: string;
   shortName: string;
   city: string;
+  district?: string;      // ilçe
   field: string;          // üretim alanı
   lat: number;
   lon: number;
@@ -46,6 +47,10 @@ export interface Cooperative {
     commitmentRate: number; // taahhüt edilen adedin gerçekleşme oranı %
   };
   orders: PastOrder[];
+  /** Henüz sipariş verilmemiş, ön değerlendirmedeki kooperatif */
+  candidate?: boolean;
+  /** Kısa not (ör. teyit edilecek konular) */
+  note?: string;
 }
 
 // ── Skorlama kriterleri (pilot sonrası optimizasyon) ───────────────────────
@@ -67,86 +72,67 @@ const IMG = {
 
 export const COOPERATIVES: Cooperative[] = [
   {
-    id: 'sada',
-    name: 'SADA Kadın Kooperatifi',
-    shortName: 'SADA',
-    city: 'Gaziantep',
-    field: 'Bez çanta ve tekstil',
-    lat: 37.04, lon: 37.42, nudge: { x: 14, y: 8 },
-    members: 64,
-    dailyOutput: 280,
-    monthlyCapacity: 6000,
+    id: 'erguvan',
+    name: 'İstanbul Erguvan Kadın Kooperatifi',
+    shortName: 'Erguvan',
+    city: 'İstanbul',
+    district: 'Şişli',
+    field: 'Bez ve kurumsal çanta',
+    lat: 41.06, lon: 28.99, labelSide: 'top',
+    members: 22,
+    dailyOutput: 180,
+    monthlyCapacity: 4000,
     color: '#B4532A', tint: 'rgba(180,83,42,0.10)',
-    description: 'Bez çanta ve tekstil üretiminde deneyimli, standart dikiş hattına sahip kooperatif.',
+    description: 'Ana işi çanta: pamuk ham bez, kapitone, kadife ve kot. Alışveriş, ofis, etkinlik ve kurumsal çantalar; logo/özel baskı, numune hazırlama ve imalata hazırlık atölyede yapılıyor. Kongre, plaj ve mat çantası da üretiyor.',
     image: IMG.sewing1,
-    scores: { quality: 92, speed: 84, delivery: 90, capacity: 86 },
-    kpis: { defectRate: 2.1, onTimeRate: 95, commitmentRate: 97 },
+    scores: { quality: 92, speed: 80, delivery: 90, capacity: 82 },
+    kpis: { defectRate: 1.9, onTimeRate: 94, commitmentRate: 96 },
     orders: [
-      { code: 'BYN-TOTE-P1', product: 'Pamuk Tote Bag', qty: 6000, delivered: 'Mart 2026',  onTime: true,  defectRate: 2.4 },
-      { code: 'BYN-GIFT-01', product: 'Hediye Kesesi', qty: 3500, delivered: 'Mayıs 2026', onTime: true,  defectRate: 1.9 },
-      { code: 'BYN-TOTE-P2', product: 'Pamuk Tote Bag', qty: 5000, delivered: 'Eylül 2026', onTime: false, defectRate: 2.0 },
+      { code: 'BYN-TOTE-P1', product: 'Pamuk Ham Bez Tote', qty: 3500, delivered: 'Mart 2026',  onTime: true,  defectRate: 2.1 },
+      { code: 'BYN-GIFT-01', product: 'Kapitone Hediye Çanta', qty: 1800, delivered: 'Mayıs 2026', onTime: true,  defectRate: 1.6 },
+      { code: 'BYN-EVT-01',  product: 'Logolu Etkinlik Çantası', qty: 2500, delivered: 'Eylül 2026', onTime: false, defectRate: 1.9 },
     ],
   },
   {
-    id: 'sehitkamil',
-    name: 'Şehitkamil Kadın Kooperatifi',
-    shortName: 'Şehitkamil',
-    city: 'Gaziantep',
-    field: 'Endüstriyel dikiş',
-    lat: 37.10, lon: 37.33, nudge: { x: -14, y: -8 },
-    members: 52,
-    dailyOutput: 360,
-    monthlyCapacity: 8000,
+    id: 'karapinar',
+    name: 'Karapınar Kadın Kooperatifi',
+    shortName: 'Karapınar',
+    city: 'Bursa',
+    district: 'Yıldırım',
+    field: 'Fason tekstil ve çanta',
+    lat: 40.19, lon: 29.10, labelSide: 'bottom',
+    members: 104,
+    dailyOutput: 420,
+    monthlyCapacity: 9000,
     color: '#1F6B4F', tint: 'rgba(31,107,79,0.10)',
-    description: 'Endüstriyel makine parkuruyla yüksek adetli seri üretime uygun kooperatif.',
+    description: '100\'ü aşkın kadın üyeyle başka markalara fason üretim yapıyor; ilk fason siparişi 4.000 adet telefon çantasıydı. Konum kriterinin biraz dışında: Osmangazi Köprüsü üzerinden Gebze\'ye ~1,5 saat.',
     image: IMG.sewing2,
-    scores: { quality: 83, speed: 93, delivery: 84, capacity: 90 },
-    kpis: { defectRate: 3.4, onTimeRate: 91, commitmentRate: 98 },
+    scores: { quality: 84, speed: 92, delivery: 82, capacity: 90 },
+    kpis: { defectRate: 3.2, onTimeRate: 89, commitmentRate: 97 },
     orders: [
-      { code: 'BYN-TOTE-P1', product: 'Pamuk Tote Bag', qty: 8000, delivered: 'Mart 2026',  onTime: true,  defectRate: 3.6 },
-      { code: 'BYN-UNI-01',  product: 'Mağaza Önlüğü', qty: 2500, delivered: 'Haziran 2026', onTime: false, defectRate: 3.1 },
-      { code: 'BYN-TOTE-P2', product: 'Pamuk Tote Bag', qty: 7500, delivered: 'Eylül 2026', onTime: true,  defectRate: 3.3 },
+      { code: 'BYN-TOTE-P1', product: 'Pamuk Ham Bez Tote', qty: 6000, delivered: 'Nisan 2026', onTime: false, defectRate: 3.5 },
+      { code: 'BYN-TOTE-P2', product: 'Pamuk Ham Bez Tote', qty: 8000, delivered: 'Ağustos 2026', onTime: true, defectRate: 3.0 },
     ],
   },
   {
-    id: 'toprakana',
-    name: 'Toprak Ana Kooperatifi',
-    shortName: 'Toprak Ana',
-    city: 'Malatya',
-    field: 'Tekstil ve aksesuar',
-    lat: 38.355, lon: 38.309, labelSide: 'top',
-    members: 31,
-    dailyOutput: 160,
-    monthlyCapacity: 3500,
-    color: '#9A7428', tint: 'rgba(154,116,40,0.10)',
-    description: 'Tekstil ve aksesuar üretiminde, küçük seri ve detaylı işçilik gerektiren ürünlerde güçlü.',
-    image: IMG.sewing3,
-    scores: { quality: 88, speed: 72, delivery: 81, capacity: 76 },
-    kpis: { defectRate: 2.6, onTimeRate: 88, commitmentRate: 92 },
-    orders: [
-      { code: 'BYN-TOTE-P1', product: 'Pamuk Tote Bag', qty: 3000, delivered: 'Nisan 2026', onTime: false, defectRate: 2.8 },
-      { code: 'BYN-GIFT-01', product: 'Hediye Kesesi', qty: 3200, delivered: 'Mayıs 2026', onTime: true,  defectRate: 2.4 },
-    ],
-  },
-  {
-    id: 'hazek',
-    name: 'Hazek Kadın Kooperatifi',
-    shortName: 'Hazek',
-    city: 'Hatay',
-    field: 'El yapımı hediye çanta',
-    lat: 36.202, lon: 36.160,
-    members: 24,
-    dailyOutput: 130,
+    id: 'esenyurt',
+    name: 'Esenyurt Güçlü Kadınlar Kooperatifi',
+    shortName: 'Esenyurt',
+    city: 'İstanbul',
+    district: 'Esenyurt',
+    field: 'Tekstil (çanta atölyesi teyit edilecek)',
+    lat: 41.03, lon: 28.67, labelSide: 'left',
+    members: 40,
+    dailyOutput: 150,
     monthlyCapacity: 3000,
     color: '#3F5F8C', tint: 'rgba(63,95,140,0.10)',
-    description: 'El yapımı hediye çantalarında yüksek işçilik kalitesi; özel koleksiyon ve sezonluk ürünlere uygun.',
-    image: IMG.sewing1,
-    scores: { quality: 94, speed: 64, delivery: 78, capacity: 70 },
-    kpis: { defectRate: 1.5, onTimeRate: 86, commitmentRate: 89 },
-    orders: [
-      { code: 'BYN-GIFT-01', product: 'El Yapımı Hediye Çanta', qty: 2800, delivered: 'Mayıs 2026', onTime: true,  defectRate: 1.4 },
-      { code: 'BYN-GIFT-02', product: 'El Yapımı Hediye Çanta', qty: 2000, delivered: 'Ekim 2026', onTime: false, defectRate: 1.6 },
-    ],
+    description: 'Belediye destekli, büyüyen ve iş gücü kapasitesini artıran kooperatif. Stant, e-ticaret ve siparişle satış yapıyor; belediye kurslarında çanta tasarımı eğitimi veriliyor. İletişim: Esenyurt Belediyesi Kadın ve Aile Hizmetleri Müdürlüğü.',
+    image: IMG.sewing3,
+    scores: { quality: 74, speed: 70, delivery: 72, capacity: 78 },
+    kpis: { defectRate: 0, onTimeRate: 0, commitmentRate: 0 },
+    orders: [],
+    candidate: true,
+    note: 'Özel çanta atölyesi olup olmadığı ilk görüşmede sorulmalı.',
   },
 ];
 
@@ -163,8 +149,6 @@ export const ACTIVE_ORDER = {
   windowMonths: 2,
   unitLaborPrice: 75, // TRY/adet — kooperatife ödenen dikim bedeli
 };
-
-export const CO2_SAVING_PER_UNIT_KG = 0.36; // ithal ürüne kıyasla lokal üretim + kısa lojistik
 
 export const periodCapacity = (c: Cooperative) => c.monthlyCapacity * ACTIVE_ORDER.windowMonths;
 export const NETWORK_CAPACITY = COOPERATIVES.reduce((s, c) => s + periodCapacity(c), 0);
@@ -227,7 +211,7 @@ export const fmtK = (n: number) =>
 // ── Harita projeksiyonu ────────────────────────────────────────────────────
 // turkey-map.jpg (1920×824) eşdikdörtgen projeksiyon sınırları
 export const MAP_IMG = { w: 1920, h: 824, west: 25.5, east: 45.1, north: 42.5, south: 35.5 };
-export const HUB = { name: 'Boyner Dağıtım Merkezi', city: 'İstanbul', lat: 41.01, lon: 28.97 };
+export const HUB = { name: 'Boyner Dağıtım Merkezi', city: 'Kocaeli', district: 'Gebze', lat: 40.80, lon: 29.43 };
 
 /** lat/lon → görsel üzerindeki piksel konumu (orijinal 1920×824 ölçeğinde) */
 export function toImagePx(lat: number, lon: number) {

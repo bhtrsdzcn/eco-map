@@ -1,11 +1,7 @@
-import { useState } from 'react';
+import { CheckCircle2, Heart, Package, Wallet } from 'lucide-react';
 import {
-  ResponsiveContainer, Cell, PieChart, Pie, Legend,
-} from 'recharts';
-import { CheckCircle2, Wind, Heart, MapPin } from 'lucide-react';
-import {
-  ACTIVE_ORDER, COOPERATIVES, CO2_SAVING_PER_UNIT_KG, TOTAL_DELIVERED, TOTAL_MEMBERS,
-  allocate, deliveredUnits, engagedWomen,
+  ACTIVE_ORDER, COOPERATIVES, TOTAL_DELIVERED, TOTAL_MEMBERS,
+  deliveredUnits, orderSummary,
 } from '../data/cooperatives';
 
 // ── Type scale (mirrors --remap-* tokens) ────────────────────────────────────
@@ -20,80 +16,36 @@ const T = {
   nav:       { fontSize: 14, fontWeight: 500, lineHeight: 1.4 },
 };
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-const BASE_UNITS = TOTAL_DELIVERED; // teslim edilmiş siparişlerin toplamı
-const SIM_MAX = ACTIVE_ORDER.maxVolume;
-
+// ── Sabitler: yalnızca bugüne kadar teslim edilmiş siparişler ───────────────
 const fmt  = (n: number) => n.toLocaleString('tr-TR');
-const fmtM = (n: number) => (n / 1_000_000).toFixed(1);
+const fmtM = (n: number) => (n / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
 
-// ── Custom bar chart (pure CSS — zero recharts, zero key collisions) ─────────
-interface BarRow { name: string; realized: number; simulated: number; }
+// ── Kooperatif bazında üretim (saf CSS çubuk grafik) ─────────────────────────
+interface BarRow { name: string; value: number; color: string; note?: string }
 
-function CustomBarChart({ data }: { data: BarRow[] }) {
-  const maxVal = Math.max(...data.flatMap(d => [d.realized, d.simulated]), 1);
-  const fmtTick = (v: number) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v);
-  // Y-axis ticks: 0, 25%, 50%, 75%, 100% of maxVal rounded
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => Math.round(maxVal * f));
-
+function ProductionBars({ data }: { data: BarRow[] }) {
+  const maxVal = Math.max(...data.map(d => d.value), 1);
   return (
-    <div style={{ height: 220, display: 'flex', flexDirection: 'column', fontFamily: 'var(--eco-font)' }}>
-      <div style={{ flex: 1, display: 'flex', gap: 0 }}>
-        {/* Y-axis */}
-        <div style={{ width: 32, display: 'flex', flexDirection: 'column-reverse', justifyContent: 'space-between',
-          paddingBottom: 24, fontSize: 11, fontWeight: 500, color: 'var(--eco-muted)', textAlign: 'right', paddingRight: 8, fontVariantNumeric: 'tabular-nums' }}>
-          {ticks.map(t => <span key={`tick-${t}`}>{fmtTick(t)}</span>)}
-        </div>
-
-        {/* Chart area */}
-        <div style={{ flex: 1, position: 'relative' }}>
-          {/* Grid lines */}
-          {ticks.map((_, i) => (
-            <div key={`grid-${i}`} style={{
-              position: 'absolute', left: 0, right: 0,
-              bottom: `${24 + (i / (ticks.length - 1)) * (100 - 24 / 200 * 100)}%`,
-              borderTop: '1px solid var(--eco-line)',
-            }} />
-          ))}
-
-          {/* Bar groups */}
-          <div style={{ position: 'absolute', inset: 0, paddingBottom: 24,
-            display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around' }}>
-            {data.map(row => (
-              <div key={`group-${row.name}`}
-                style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: '100%' }}>
-                {/* Realized bar */}
-                <div style={{
-                  width: 20, borderRadius: '2px 2px 0 0',
-                  background: 'var(--eco-sage)',
-                  height: `${(row.realized / maxVal) * 100}%`,
-                  minHeight: row.realized > 0 ? 4 : 0,
-                  transition: 'height 0.5s ease',
-                                  }} />
-                {/* Simulated bar */}
-                <div style={{
-                  width: 20, borderRadius: '2px 2px 0 0',
-                  background: 'var(--eco-accent)',
-                  height: `${(row.simulated / maxVal) * 100}%`,
-                  minHeight: row.simulated > 0 ? 4 : 0,
-                  transition: 'height 0.5s ease',
-                                  }} />
-              </div>
-            ))}
-          </div>
-
-          {/* X-axis labels */}
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0,
-            display: 'flex', justifyContent: 'space-around', height: 22, alignItems: 'flex-end' }}>
-            {data.map(row => (
-              <span key={`xlabel-${row.name}`}
-                style={{ fontSize: 12, fontWeight: 500, color: 'var(--eco-ink-2)', whiteSpace: 'nowrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: FF }}>
+      {data.map(row => {
+        const pct = (row.value / maxVal) * 100;
+        return (
+          <div key={row.name}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6, gap: 8 }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, fontWeight: 600, color: 'var(--eco-ink)' }}>
+                <span style={{ width: 9, height: 9, borderRadius: '50%', background: row.color, flexShrink: 0 }} />
                 {row.name}
               </span>
-            ))}
+              <span className="eco-num" style={{ fontSize: 13, fontWeight: 600, color: 'var(--eco-ink)', whiteSpace: 'nowrap' }}>
+                {row.value > 0 ? `${fmt(row.value)} adet` : <span style={{ color: 'var(--eco-muted)', fontWeight: 500 }}>{row.note}</span>}
+              </span>
+            </div>
+            <div style={{ height: 10, borderRadius: 3, background: 'var(--eco-line)', overflow: 'hidden' }}>
+              <div style={{ width: `${pct}%`, height: '100%', background: row.color, transition: 'width 0.5s ease' }} />
+            </div>
           </div>
-        </div>
-      </div>
+        );
+      })}
     </div>
   );
 }
@@ -157,267 +109,126 @@ function MetricCard({ icon, iconBg, borderColor, cardTitle, stat, unit, delta, d
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 interface ImpactAnalyticsProps {
-  totalVolume: number;
-  onVolumeChange: (v: number) => void;
+  /** Kullanılmıyor: sayfa yalnızca gerçekleşen üretimi gösterir */
+  totalVolume?: number;
+  onVolumeChange?: (v: number) => void;
   isMobile?: boolean;
 }
 
-// ── Main component ────────────────────────────────────────────────────────────
-export function ImpactAnalytics({ totalVolume, onVolumeChange, isMobile = false }: ImpactAnalyticsProps) {
-  const [simUnits, setSimUnits] = useState(0);
+const card: React.CSSProperties = {
+  background: 'white', borderRadius: 12,
+  boxShadow: 'var(--eco-shadow-sm)', border: '1px solid var(--eco-line)', padding: '18px 20px',
+};
+const h3: React.CSSProperties = { ...T.cardTitle, fontFamily: FF, color: 'var(--eco-ink)', margin: 0, textTransform: 'none', letterSpacing: 'normal', fontSize: 15 };
 
-  const totalUnits  = BASE_UNITS + simUnits;
-  const simPct      = (simUnits / SIM_MAX) * 100;
-  const price       = ACTIVE_ORDER.unitLaborPrice;
+// ── Ana bileşen ───────────────────────────────────────────────────────────────
+export function ImpactAnalytics({ isMobile = false }: ImpactAnalyticsProps) {
+  const sum    = orderSummary();
+  const price  = ACTIVE_ORDER.unitLaborPrice;
+  const paid   = TOTAL_DELIVERED * price;
+  const active = COOPERATIVES.filter(c => !c.candidate);
 
-  // Cumulative metrics
-  const co2Total    = Math.round(totalUnits * CO2_SAVING_PER_UNIT_KG);
-  const womenTotal  = TOTAL_MEMBERS;
-  const simWomen    = simUnits > 0 ? engagedWomen(simUnits) : 0;
-  const budgetTotal = totalUnits * price;
-
-  // Base metrics only
-  const co2Base    = Math.round(BASE_UNITS * CO2_SAVING_PER_UNIT_KG);
-  const budgetBase = BASE_UNITS * price;
-
-  // Bar chart data — gerçekleşen: teslim edilen siparişler; simüle: otomatik dağıtım
-  const sim = allocate(simUnits).byCoop;
-  const barData = COOPERATIVES.map(c => ({
-    name:       c.shortName,
-    realized:   deliveredUnits(c),
-    simulated:  sim[c.id],
-  }));
-
-  // Donut chart: Scope 3 split
-  const donutData = [
-    { name: 'Lojistik Tasarrufu',  value: Math.round(co2Total * 0.65), color: 'var(--eco-accent)' },
-    { name: 'Malzeme Azaltımı',    value: Math.round(co2Total * 0.35), color: 'var(--eco-sage)' },
-  ];
-  const donutPct = Math.round((co2Total / (totalUnits * 0.5)) * 100);
+  const barData: BarRow[] = [...COOPERATIVES]
+    .sort((a, b) => deliveredUnits(b) - deliveredUnits(a))
+    .map(c => ({ name: c.shortName, value: deliveredUnits(c), color: c.color, note: 'Aday · henüz sipariş yok' }));
 
   return (
     <div className="flex-1 overflow-y-auto bg-[var(--eco-bg)]" style={{ fontFamily: 'var(--eco-font)' }}>
       <div style={{ padding: isMobile ? '20px 16px' : '32px 40px', maxWidth: 1280, display: 'flex', flexDirection: 'column', gap: isMobile ? 14 : 20 }}>
 
-        {/* ── Header ── */}
+        {/* ── Başlık ── */}
         <div className="flex items-end justify-between flex-wrap" style={{ gap: 16 }}>
           <div>
-            {/* Main title: 20px Bold (section header) */}
             <h1 style={{ ...T.section, fontFamily: FF, color: 'var(--eco-ink)', margin: 0 }}>
               Etki Analizi
             </h1>
-            {/* Body description: 14px Regular */}
             <p style={{ ...T.body, fontFamily: FF, color: 'var(--eco-muted)', marginTop: 4, marginBottom: 0 }}>
-              Geçmiş Veriler ve Gelecek Etki Projeksiyonu
+              Bugüne kadar üretilen ve teslim edilen ürünler · {sum.period}
             </p>
           </div>
 
-          {/* Historical badge */}
-          <div style={{
-            background: 'white', borderRadius: 12,
-            boxShadow: 'var(--eco-shadow-sm)', border: '1px solid var(--eco-line)',
-            padding: '12px 18px',
-            display: 'flex', alignItems: 'center', gap: 10,
-          }}>
+          <div style={{ ...card, padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 10 }}>
             <CheckCircle2 style={{ width: 20, height: 20, color: 'var(--eco-accent)', flexShrink: 0 }} />
             <div>
-              {/* Micro label: 12px SemiBold */}
               <p style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-muted)',
                 textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2, marginTop: 0 }}>
                 Gerçekleşen Toplam Üretim
               </p>
-              {/* Section-level stat */}
               <p className="eco-num" style={{ ...T.section, fontSize: 22, fontFamily: FF, color: 'var(--eco-ink)', margin: 0, lineHeight: 1 }}>
-                {fmt(BASE_UNITS)} <span style={{ ...T.micro, color: 'var(--eco-muted)' }}>Adet</span>
+                {fmt(TOTAL_DELIVERED)} <span style={{ ...T.micro, color: 'var(--eco-muted)' }}>Adet</span>
               </p>
             </div>
           </div>
         </div>
 
-        {/* ── Simulation Slider ── */}
-        <div style={{
-          background: 'white', borderRadius: 12,
-          boxShadow: 'var(--eco-shadow-sm)', border: '1px solid var(--eco-line)', padding: '18px 22px',
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14, flexWrap: 'wrap', gap: 12 }}>
-            <div>
-              {/* Card title: 14px Bold */}
-              <p style={{ ...T.cardTitle, fontFamily: FF, color: 'var(--eco-ink)', margin: 0, textTransform: 'none', letterSpacing: 'normal', fontSize: 15 }}>
-                Yeni Sipariş Simülasyonu
-              </p>
-              {/* Body: 14px Regular */}
-              <p style={{ ...T.body, fontFamily: FF, color: 'var(--eco-muted)', marginTop: 4, marginBottom: 0 }}>
-                Mevcut {fmt(BASE_UNITS)} adetin üzerine eklenecek ek kapasiteyi belirleyin
-              </p>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              {/* Micro label */}
-              <p style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-accent)',
-                textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4, marginTop: 0 }}>
-                Toplam Projeksiyon
-              </p>
-              {/* Stat value: 44px ExtraBold */}
-              <p style={{ ...T.stat, fontFamily: FF, color: 'var(--eco-accent)', margin: 0 }}>
-                {fmt(totalUnits)} <span style={{ ...T.statUnit, fontFamily: FF, color: 'var(--eco-muted)' }}>Adet</span>
-              </p>
-            </div>
-          </div>
-
-          {/* Slider track */}
-          <div style={{ position: 'relative' }}>
-            <input
-              type="range" min={0} max={SIM_MAX} step={1_000} value={simUnits}
-              aria-label="Ek sipariş hacmi"
-              onChange={e => setSimUnits(parseInt(e.target.value))}
-              className="eco-range"
-              style={{
-                width: '100%',
-                background: `linear-gradient(to right, var(--eco-accent) 0%, var(--eco-accent) ${simPct}%, var(--eco-line-strong) ${simPct}%, var(--eco-line-strong) 100%)`,
-              }}
-            />
-            <div style={{
-              display: 'flex', justifyContent: 'space-between',
-              marginTop: 12, fontSize: 12, fontWeight: 500, color: 'var(--eco-muted)', fontVariantNumeric: 'tabular-nums',
-            }}>
-              <span>Ek hacim: 0</span>
-              <span>Ek hacim: {fmt(simUnits)} Adet</span>
-              <span>{fmt(SIM_MAX)}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Metric Cards — 3-col desktop / 1-col mobile ── */}
+        {/* ── Metrik kartları ── */}
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr', gap: 14 }}>
-
-          {/* Card 1: CO₂ */}
           <MetricCard
-            icon={<Wind style={{ width: 16, height: 16, color: 'var(--eco-accent)' }} />}
-            iconBg="var(--eco-accent-soft)"
-            borderColor="var(--eco-accent)"
-            cardTitle="Emisyon Tasarrufu"
-            stat={fmt(co2Total)}
-            unit="kg CO₂"
-            delta={simUnits > 0 ? `+ ${fmt(co2Total - co2Base)} kg simüle` : null}
-            deltaColor="var(--eco-accent)"
-            deltaBg="var(--eco-accent-soft)"
-            body="Scope 3 Karbon Ayak İzi Tasarrufu"
+            icon={<Package style={{ width: 16, height: 16, color: 'var(--eco-accent)' }} />}
+            iconBg="var(--eco-accent-soft)" borderColor="var(--eco-accent)"
+            cardTitle="Üretilen Ürün"
+            stat={fmt(TOTAL_DELIVERED)} unit="adet"
+            delta={null} deltaColor="" deltaBg=""
+            body={`${sum.orderCount} sipariş · %${sum.onTimePct} zamanında teslim`}
           />
-
-          {/* Card 2: Women */}
           <MetricCard
             icon={<Heart style={{ width: 16, height: 16, color: 'var(--eco-accent)' }} />}
-            iconBg="var(--eco-accent-soft)"
-            borderColor="var(--eco-accent-soft)"
+            iconBg="var(--eco-accent-soft)" borderColor="var(--eco-accent-soft)"
             cardTitle="Kadın İstihdamı"
-            stat={fmt(womenTotal)}
-            unit="Zanaatkar"
-            delta={simUnits > 0 ? `${fmt(simWomen)} üye yeni siparişte görev alır` : null}
-            deltaColor="var(--eco-accent)"
-            deltaBg="var(--eco-accent-soft)"
-            body={`${COOPERATIVES.length} kooperatifin aktif kadın üyesi`}
+            stat={fmt(TOTAL_MEMBERS)} unit="Zanaatkar"
+            delta={null} deltaColor="" deltaBg=""
+            body={`${active.length} aktif + ${COOPERATIVES.length - active.length} aday kooperatifin kadın üyesi`}
           />
-
-          {/* Card 3: Budget */}
           <MetricCard
-            icon={<MapPin style={{ width: 16, height: 16, color: 'var(--eco-amber)' }} />}
-            iconBg="var(--eco-sand-soft)"
-            borderColor="var(--eco-sand)"
-            cardTitle="Deprem Bölgesi Desteği"
-            stat={fmtM(budgetTotal)}
-            unit="Milyon TRY"
-            delta={simUnits > 0 ? `+ ${fmtM(budgetTotal - budgetBase)} M TRY simüle` : null}
-            deltaColor="var(--eco-amber)"
-            deltaBg="var(--eco-sand-soft)"
+            icon={<Wallet style={{ width: 16, height: 16, color: 'var(--eco-amber)' }} />}
+            iconBg="var(--eco-sand-soft)" borderColor="var(--eco-sand)"
+            cardTitle="Kooperatiflere Ödenen"
+            stat={fmtM(paid)} unit="Milyon TRY"
+            delta={null} deltaColor="" deltaBg=""
             body={`Doğrudan kooperatif ödemesi (${price} TL/adet dikim bedeli)`}
           />
         </div>
 
-        {/* ── Charts — bar+donut side by side desktop / stacked mobile ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '2fr 1fr', gap: 14 }}>
-
-          {/* Grouped Bar Chart */}
-          <div style={{
-            background: 'white', borderRadius: 12,
-            boxShadow: 'var(--eco-shadow-sm)', border: '1px solid var(--eco-line)', padding: '18px 20px',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14, flexWrap: 'wrap', gap: 12 }}>
-              <div>
-                {/* Card title: 14px Bold */}
-                <h3 style={{ ...T.cardTitle, fontFamily: FF, color: 'var(--eco-ink)', margin: 0, textTransform: 'none', letterSpacing: 'normal', fontSize: 15 }}>
-                  Kooperatif Bazlı Üretim Dağılımı
-                </h3>
-                {/* Micro: 12px SemiBold */}
-                <p style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-muted)', marginTop: 4, marginBottom: 0 }}>
-                  Gerçekleşen Dağılım + Simüle Edilen Artış
-                </p>
-              </div>
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                {[
-                  { color: 'var(--eco-sage)', label: 'Gerçekleşen' },
-                  { color: 'var(--eco-accent)', label: 'Simüle Edilen' },
-                ].map(({ color, label }) => (
-                  <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <div style={{ width: 10, height: 10, borderRadius: 2, background: color }} />
-                    <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--eco-muted)',
-                      fontFamily: 'var(--eco-font)' }}>{label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <CustomBarChart data={barData} />
+        {/* ── Kooperatif bazında üretim + sipariş listesi ── */}
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '3fr 2fr', gap: 14 }}>
+          <div style={card}>
+            <h3 style={h3}>Kooperatif Bazında Üretim</h3>
+            <p style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-muted)', margin: '4px 0 16px' }}>
+              Teslim edilen adet
+            </p>
+            <ProductionBars data={barData} />
           </div>
 
-          {/* Donut Chart */}
-          <div style={{
-            background: 'white', borderRadius: 12,
-            boxShadow: 'var(--eco-shadow-sm)', border: '1px solid var(--eco-line)', padding: '18px 20px',
-          }}>
-            {/* Card title: 14px Bold */}
-            <h3 style={{ ...T.cardTitle, fontFamily: FF, color: 'var(--eco-ink)', marginBottom: 2, marginTop: 0, textTransform: 'none', letterSpacing: 'normal', fontSize: 15 }}>
-              Sürdürülebilirlik Dağılımı
-            </h3>
-            {/* Micro: 12px SemiBold */}
-            <p style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-muted)', marginBottom: 8, marginTop: 0 }}>
-              Scope 3 Karbon Kategorileri
+          <div style={card}>
+            <h3 style={h3}>Teslim Edilen Siparişler</h3>
+            <p style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-muted)', margin: '4px 0 10px' }}>
+              En yeniden eskiye
             </p>
-
-            <ResponsiveContainer width="100%" height={180}>
-              <PieChart>
-                <Pie
-                  data={donutData}
-                  cx="50%" cy="48%"
-                  innerRadius={52} outerRadius={72}
-                  paddingAngle={2}
-                  dataKey="value"
-                  startAngle={90} endAngle={-270}
-                >
-                  {donutData.map((entry) => (
-                    <Cell key={`donut-cell-${entry.name}`} fill={entry.color}
-                      stroke="none" />
-                  ))}
-                </Pie>
-                <Legend
-                  key="donut-legend"
-                  iconType="circle" iconSize={8}
-                  formatter={(value: string) => <span style={{ color: 'var(--eco-ink-2)' }}>{value}</span>}
-                  wrapperStyle={{ fontFamily: 'var(--eco-font)', fontSize: 12, fontWeight: 500, color: 'var(--eco-ink-2)' }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-
-            {/* Center annotation */}
-            <div style={{ textAlign: 'center', marginTop: -10 }}>
-              <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--eco-muted)', margin: 0,
-                fontFamily: 'var(--eco-font)', fontVariantNumeric: 'tabular-nums' }}>
-                Toplam: <strong style={{ color: 'var(--eco-ink)' }}>{fmt(co2Total)} kg</strong>
-              </p>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {sum.orders.map((o, i) => (
+                <div key={o.code} style={{
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10,
+                  padding: '9px 0', borderTop: i ? '1px solid var(--eco-line)' : 'none',
+                }}>
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--eco-ink)' }}>{o.product}</p>
+                    <p style={{ margin: '1px 0 0', fontSize: 11.5, fontWeight: 500, color: 'var(--eco-muted)', whiteSpace: 'nowrap' }}>
+                      {o.code} · {o.delivered}
+                    </p>
+                  </div>
+                  <span className="eco-num" style={{ fontSize: 13, fontWeight: 600, color: 'var(--eco-ink)', whiteSpace: 'nowrap' }}>
+                    {fmt(o.qty)} adet
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
+        <p style={{ ...T.micro, color: 'var(--eco-muted)', margin: 0 }}>
+          Sipariş ve kapasite rakamları temsilidir.
+        </p>
       </div>
-
     </div>
   );
 }

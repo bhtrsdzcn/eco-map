@@ -51,7 +51,7 @@ export function MobileEcosystemMap({ selectedNode, onNodeSelect, onOpenScoring, 
         </div>
         <p className="eco-num" style={{ margin: '2px 0 12px', fontSize: 12.5, color: 'var(--eco-ink-2)' }}>{sum.period}</p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6 }}>
           {COOPERATIVES.map(c => {
             const on = selectedNode === c.id;
             return (
@@ -62,10 +62,10 @@ export function MobileEcosystemMap({ selectedNode, onNodeSelect, onOpenScoring, 
               }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 500, color: 'var(--eco-muted)' }}>
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: c.color }} />
-                  {c.shortName} · {c.city}
+                  {c.shortName}
                 </span>
-                <span className="eco-num" style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--eco-ink)', marginTop: 2 }}>
-                  {fmt(deliveredUnits(c))} adet
+                <span className="eco-num" style={{ display: 'block', fontSize: 14, fontWeight: 600, color: c.candidate ? 'var(--eco-muted)' : 'var(--eco-ink)', marginTop: 2 }}>
+                  {c.candidate ? 'Aday' : `${fmt(deliveredUnits(c))} adet`}
                 </span>
               </button>
             );

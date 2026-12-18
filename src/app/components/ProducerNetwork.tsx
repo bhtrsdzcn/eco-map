@@ -161,7 +161,7 @@ export function ProducerNetwork({ isMobile = false, onOpenScoring, onBackToPilot
                       <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: c.color, marginRight: 8 }} />
                       {c.name}
                     </td>
-                    <td style={{ padding: '14px 20px', fontSize: 14, color: 'var(--eco-ink-2)' }}>{c.city}</td>
+                    <td style={{ padding: '14px 20px', fontSize: 14, color: 'var(--eco-ink-2)' }}>{c.district ? `${c.district}, ${c.city}` : c.city}</td>
                     <td style={{ padding: '14px 20px', fontSize: 14, color: 'var(--eco-ink-2)', whiteSpace: 'nowrap' }}>{c.field}</td>
                     <td style={{ padding: '14px 20px', fontSize: 14, fontWeight: 600, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{weightedScore(c).toFixed(1)}</td>
                     <td style={{ padding: '14px 16px 14px 0', width: 24 }}><ChevronRight size={16} color="var(--eco-muted)" /></td>

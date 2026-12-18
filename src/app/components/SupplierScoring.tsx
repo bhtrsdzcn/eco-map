@@ -211,6 +211,11 @@ export function SupplierScoring({ isMobile = false, focus, onFocus }: Props) {
                 Sipariş Geçmişi
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {selected.orders.length === 0 && (
+                  <p style={{ margin: 0, fontSize: 12.5, color: MUTED }}>
+                    Henüz sipariş verilmedi. {selected.note}
+                  </p>
+                )}
                 {selected.orders.map(o => (
                   <div key={o.code + o.delivered} style={{ background: 'var(--eco-bg)', border: '1px solid var(--eco-line)', borderRadius: 8, padding: '10px 12px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -242,6 +247,7 @@ export function SupplierScoring({ isMobile = false, focus, onFocus }: Props) {
 /** Kriterin altındaki ölçülebilir göstergenin kısa metni */
 function kpiText(id: CoopId, crit: CriterionId) {
   const c = COOP_BY_ID[id];
+  if (c.candidate && crit !== 'speed') return 'Ön değerlendirme · sipariş yok';
   switch (crit) {
     case 'quality':  return `Red oranı %${c.kpis.defectRate.toLocaleString('tr-TR')}`;
     case 'speed':    return `${fmt(c.dailyOutput)} adet/gün`;

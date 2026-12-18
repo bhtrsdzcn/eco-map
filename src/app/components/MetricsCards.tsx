@@ -1,5 +1,5 @@
-import { Heart, Leaf, Wind } from 'lucide-react';
-import { ACTIVE_ORDER, COOPERATIVES, CO2_SAVING_PER_UNIT_KG, TOTAL_DELIVERED, TOTAL_MEMBERS } from '../data/cooperatives';
+import { Heart, Package } from 'lucide-react';
+import { ACTIVE_ORDER, COOPERATIVES, TOTAL_DELIVERED, TOTAL_MEMBERS, fmt, orderSummary } from '../data/cooperatives';
 
 // Type scale tokens (matching --remap-* CSS vars)
 const FF = 'var(--eco-font)';
@@ -21,9 +21,10 @@ export function MetricsCards({ isMobile = false }: MetricsCardsProps) {
   const womenEmployed = TOTAL_MEMBERS;
   const cities        = new Set(COOPERATIVES.map(c => c.city)).size;
   const paidMillion   = ((TOTAL_DELIVERED * ACTIVE_ORDER.unitLaborPrice) / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
-  const womenPct      = 100; // kooperatiflerin tamamı 2023 deprem bölgesinde
-  const scope3Co2Kg   = Math.round(TOTAL_DELIVERED * CO2_SAVING_PER_UNIT_KG);
-  const scope3Co2Ton  = (scope3Co2Kg / 1000).toFixed(1);
+  const active        = COOPERATIVES.filter(c => !c.candidate);
+  const activeMembers = active.reduce((s, c) => s + c.members, 0);
+  const womenPct      = Math.round((activeMembers / TOTAL_MEMBERS) * 100); // sipariş almış kooperatiflerdeki pay
+  const sum           = orderSummary();
 
   return (
     <div style={{ padding: isMobile ? '0 16px 16px' : '0 24px 20px', flexShrink: 0, fontFamily: FF }}>
@@ -73,7 +74,7 @@ export function MetricsCards({ isMobile = false }: MetricsCardsProps) {
 
           {/* Body subtext + progress bar */}
           <p style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-muted)', marginBottom: 6 }}>
-            {COOPERATIVES.length} kooperatif · {cities} il · tamamı deprem bölgesinde · {paidMillion} M TL ödendi
+            {active.length} aktif + {COOPERATIVES.length - active.length} aday kooperatif · {cities} il · {paidMillion} M TL ödendi
           </p>
           <div style={{ width: '100%', background: 'var(--eco-track)', borderRadius: 3, height: 6 }}>
             <div style={{
@@ -83,56 +84,38 @@ export function MetricsCards({ isMobile = false }: MetricsCardsProps) {
           </div>
         </div>
 
-        {/* ── Card 2: Tedarik Zinciri Emisyon Tasarrufu ── */}
+        {/* ── Card 2: Bugüne kadar üretilen ürün ── */}
         <div style={{
           background: 'white', borderRadius: 12, padding: '16px 20px',
           boxShadow: 'var(--eco-shadow-sm)', border: '1px solid var(--eco-line)',
-          transition: 'box-shadow 0.2s',
         }}>
-          {/* Card header row */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
             <div style={{
-              width: 32, height: 32, borderRadius: 8,
-              background: 'var(--eco-accent-soft)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              flexShrink: 0, position: 'relative',
+              width: 32, height: 32, borderRadius: 8, background: 'var(--eco-accent-soft)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
             }}>
-              <Wind size={16} color="var(--eco-accent)" />
-              <Leaf size={9} color="var(--eco-accent)" style={{ position: 'absolute', bottom: 3, right: 3 }} />
+              <Package size={16} color="var(--eco-accent)" />
             </div>
             <div style={{ minWidth: 0 }}>
-              {/* Card title: 14px Bold */}
-              <h4 style={{ ...T.cardTitle, fontFamily: FF, color: 'var(--eco-ink)', margin: 0, lineHeight: 1.3 }}>
-                Tedarik Zinciri Emisyon Tasarrufu
+              <h4 style={{ ...T.cardTitle, fontFamily: FF, color: 'var(--eco-ink)', margin: 0 }}>
+                Bugüne Kadar Üretilen
               </h4>
-              {/* Micro subtext: 12px SemiBold 60% opacity */}
               <p style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-muted)', margin: 0 }}>
-                Scope 3 Çevresel Etki
+                Teslim edilen ürün · {sum.period}
               </p>
             </div>
           </div>
-
-          {/* Primary stat: 32px ExtraBold */}
           <div style={{ marginBottom: 12 }}>
             <span style={{ ...T.stat, fontFamily: FF, color: 'var(--eco-ink)', fontVariantNumeric: 'tabular-nums' }}>
-              {scope3Co2Kg.toLocaleString('tr-TR')}
+              {fmt(TOTAL_DELIVERED)}
             </span>
             <span style={{ ...T.statUnit, fontFamily: FF, color: 'var(--eco-muted)', marginLeft: 6 }}>
-              kg CO₂
+              adet
             </span>
           </div>
-
-          {/* Body description: 14px Regular */}
-          <div style={{
-            background: 'var(--eco-accent-soft)', borderRadius: 10,
-            padding: '7px 10px', display: 'flex', alignItems: 'center', gap: 7,
-          }}>
-            <Leaf size={12} color="var(--eco-accent)" style={{ flexShrink: 0 }} />
-            {/* Micro: 12px SemiBold */}
-            <span style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-accent)', opacity: 1 }}>
-              {scope3Co2Ton} Ton — Lokal kooperatif ağı ve döngüsel lojistik
-            </span>
-          </div>
+          <p style={{ ...T.micro, fontFamily: FF, color: 'var(--eco-muted)', margin: 0 }}>
+            {sum.orderCount} sipariş · %{sum.onTimePct} zamanında teslim · ort. red %{sum.avgDefect.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}
+          </p>
         </div>
 
       </div>
